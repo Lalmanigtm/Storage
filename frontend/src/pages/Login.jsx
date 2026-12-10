@@ -3,11 +3,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { Input } from '../components/ui/Input';
 import { LockIcon, MailIcon, UserIcon } from 'lucide-react';
 import { Button } from '../components/ui/Button';
+import { useApp } from '../context/AppContext';
 
 const Login = ({ mode = "login" }) => {
 
     const isRegister = mode === "register";
     const navigate = useNavigate()
+    const { Login, register } = useApp();
 
     const [form, setForm] = useState({ name: "", email: "", password: "" })
     const [isLoading, setIsLoading] = useState(false);
@@ -15,7 +17,12 @@ const Login = ({ mode = "login" }) => {
     const updateField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
     const handleSubmit = async (e) => {
-
+        e.preventDefault();
+        setIsLoading(true)
+        const ok = isRegister ? await register(form.name, form.email, form.password) :
+            await Login(form.email, form.password);
+        setIsLoading(false)
+        if (ok) navigate("/")
     }
     return (
         <div className='min-h-screen text-zinc-900 flex flex-col md:flex-row'>
