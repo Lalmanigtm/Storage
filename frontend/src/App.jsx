@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import Login from "./pages/Login"
 import Drive from "./pages/Drive"
 import ProtectedRoute from "./components/auth/ProtectedRoute"
+import DashboardLayout from "./components/layout/DashboardLayout"
 
 const App = () => {
   return (
@@ -16,7 +17,10 @@ const App = () => {
 
         {/* Private Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route path="/" element={<Drive />} />
+          <Route element={<DashboardLayout />} >
+            <Route path="/" element={<Drive />} />
+          </Route>
+
         </Route>
         {/* <Route path="/" element={<Drive />} /> */}
 
