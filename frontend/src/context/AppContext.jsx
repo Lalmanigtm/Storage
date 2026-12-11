@@ -3,12 +3,28 @@ import toast from "react-hot-toast";
 import api from "../config/api";
 
 const AppContext = createContext()
+const ROOT_BREADCRUMB = [{ id: null, name: "My Drive" }]
 const getErrorMsg = (err, fallback) => err.response?.data?.error || fallback;
 
 export const AppProvider = ({ children }) => {
 
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Upload Global State
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(true);
+
+  // Drive View State
+  const [currentFolderId, setCurrentFolderId] = useState(null);
+  const [breadcrumbs, setBreadcrumbs] = useState(ROOT_BREADCRUMB);
+  const [folders, setFolders] = useState([]);
+  const [files, setFiles] = useState([]);
+  const [isDriveLoading, setIsDriveLoading] = useState(false);
+
+  // Filter and sort State
+  const [searchQuery, setSearchQuery] = useState(" ")
+  const [sortBy, setSortBy] = useState("name_asc")
 
 
   // Refresh user Profile and Storage stats.
