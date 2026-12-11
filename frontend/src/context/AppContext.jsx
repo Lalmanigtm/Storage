@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import api from "../config/api";
 
@@ -8,6 +8,24 @@ const getErrorMsg = (err, fallback) => err.response?.data?.error || fallback;
 export const AppProvider = ({ children }) => {
 
   const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+
+  // Refresh user Profile and Storage stats.
+  const refreshUser = useCallback(async () => {
+    try {
+      const { data } = await api.get("/api/auth/me");
+      setUser(data.user)
+      return data.user;
+    } catch (error) {
+      setUser(null)
+    }
+  }, [])
+
+  // Check Auth Stats on App Load.
+  useEffect(() => {
+    refreshUser().finally(() => setIsLoading(false))
+  }, [refreshUser])
 
   // Auth Actions Helper
   const authAction = async (requestFn, successMsg, errorFallBack) => {
@@ -39,7 +57,7 @@ export const AppProvider = ({ children }) => {
     }
   }
 
-  const value = { user, setUser, login, register, logout }
+  const value = { user, setUser, login, register, logout, isLoading, isAuthenticated: !!user }
 
   return <AppContext.Provider value={value}>
     {children}
